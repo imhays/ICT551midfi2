@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueMate — Peaceful Koi Pond</title>
+
+  <!-- Google Fonts: Bungee & Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bungee: ['"Bungee"', 'cursive'],
+            roboto: ['"Roboto"', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              950: '#0B120E',
+              900: '#101A14',
+              850: '#16241C',
+              800: '#1E3126',
+              700: '#2E7D32',
+              600: '#388E3C',
+              500: '#4CAF50',
+              400: '#81C784',
+              300: '#A5D6A7',
+              100: '#E8F5E9',
+              50: '#F4F9F5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display {
+      font-family: 'Bungee', cursive;
+      letter-spacing: 0.03em;
+    }
+    .app-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .app-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(129, 199, 132, 0.25);
+      border-radius: 9999px;
+    }
+    /* Koi swim animation */
+    @keyframes swimRight {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(18px) translateY(-6px); }
+    }
+    @keyframes swimLeft {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(-18px) translateY(6px); }
+    }
+    .koi-1 { animation: swimRight 6s ease-in-out infinite; }
+    .koi-2 { animation: swimLeft 7s ease-in-out infinite; }
+
+    /* Dynamic Accent Theme Overrides (Ocean & Sunset) */
+    html[data-accent="ocean"] #app-shell { background-color: rgba(224, 242, 254, 0.55); }
+    html.dark[data-accent="ocean"] #app-shell { background-color: rgba(8, 47, 73, 0.35); }
+    html[data-accent="ocean"] .font-display,
+    html[data-accent="ocean"] .nav-btn.font-bold { color: #0284c7 !important; }
+    html.dark[data-accent="ocean"] .font-display,
+    html.dark[data-accent="ocean"] .nav-btn.font-bold { color: #38bdf8 !important; }
+    html[data-accent="ocean"] button[type="submit"],
+    html[data-accent="ocean"] main button[onclick="switchTab('reflect')"],
+    html[data-accent="ocean"] button[onclick="saveSettings()"],
+    html[data-accent="ocean"] button[onclick="closeModal('guide-modal')"],
+    html[data-accent="ocean"] button[onclick="closeModal('notif-modal')"],
+    html[data-accent="ocean"] button[onclick="saveEditedJournal()"],
+    html[data-accent="ocean"] #next-quiz-btn { background-color: #0284c7 !important; }
+    html[data-accent="ocean"] #pond-health-bar { background-image: linear-gradient(to right, #0284c7, #38bdf8) !important; }
+
+    html[data-accent="sunset"] #app-shell { background-color: rgba(254, 243, 199, 0.55); }
+    html.dark[data-accent="sunset"] #app-shell { background-color: rgba(69, 26, 3, 0.35); }
+    html[data-accent="sunset"] .font-display,
+    html[data-accent="sunset"] .nav-btn.font-bold { color: #d97706 !important; }
+    html.dark[data-accent="sunset"] .font-display,
+    html.dark[data-accent="sunset"] .nav-btn.font-bold { color: #fbbf24 !important; }
+    html[data-accent="sunset"] button[type="submit"],
+    html[data-accent="sunset"] main button[onclick="switchTab('reflect')"],
+    html[data-accent="sunset"] button[onclick="saveSettings()"],
+    html[data-accent="sunset"] button[onclick="closeModal('guide-modal')"],
+    html[data-accent="sunset"] button[onclick="closeModal('notif-modal')"],
+    html[data-accent="sunset"] button[onclick="saveEditedJournal()"],
+    html[data-accent="sunset"] #next-quiz-btn { background-color: #d97706 !important; }
+    html[data-accent="sunset"] #pond-health-bar { background-image: linear-gradient(to right, #d97706, #fbbf24) !important; }
+  </style>
+</head>
+<body class="bg-forest-50 dark:bg-forest-900 text-slate-800 dark:text-forest-50 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Full-Screen Responsive App Shell (No Phone Frame) -->
+  <div id="app-shell" class="relative w-full min-h-screen flex flex-col">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 w-full bg-white/90 dark:bg-forest-950/90 backdrop-blur-md border-b border-forest-300/40 dark:border-forest-800/80 shrink-0">
+      <div class="w-full px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between gap-2">
+        <!-- Clickable Logo / Brand to easily return to Homepage (Sanctuary) -->
+        <button type="button" onclick="switchTab('grove')" title="Return to Sanctuary Home" class="flex items-center gap-2.5 text-left hover:opacity-85 transition cursor-pointer">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F4EF] border border-forest-300/60 dark:border-forest-700/70 flex items-center justify-center shadow-md overflow-hidden p-0.5 shrink-0">
+            <!-- Logo 4 SVG -->
+            <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M26 68 C16 62, 12 52, 16 44 C22 50, 26 58, 26 68 Z" fill="#8FB9AA"/>
+              <path d="M29 73 C17 72, 10 66, 9 59 C17 61, 24 66, 29 73 Z" fill="#A3C6B8"/>
+              <path d="M32 78 C23 80, 17 77, 15 73 C21 72, 27 74, 32 78 Z" fill="#D9A72E"/>
+              <path d="M18 41 A28 28 0 0 1 28 24" stroke="#E86A42" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="17" cy="48" r="2.2" fill="#E86A42"/>
+              <path d="M48 20 C62 14, 78 22, 80 38 C82 52, 76 66, 68 72" stroke="#D9A72E" stroke-width="5" stroke-linecap="round"/>
+              <path d="M74 62 Q82 46 80 28" stroke="#5E8B82" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="75" cy="47" rx="4.5" ry="2" transform="rotate(-35 75 47)" fill="#5E8B82"/>
+              <ellipse cx="83" cy="44" rx="4.5" ry="2" transform="rotate(35 83 44)" fill="#5E8B82"/>
+              <ellipse cx="75" cy="37" rx="4.5" ry="2" transform="rotate(-35 75 37)" fill="#5E8B82"/>
+              <ellipse cx="83" cy="34" rx="4.5" ry="2" transform="rotate(35 83 34)" fill="#5E8B82"/>
+              <ellipse cx="80" cy="27" rx="2.2" ry="4.5" fill="#5E8B82"/>
+              <path d="M73 67 C79 65, 84 61, 82 56 C80 52, 85 49, 88 52" stroke="#E86A42" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M76 76 C79 73, 81 70, 80 68 C78 70, 75 73, 76 76 Z" fill="#17324D"/>
+              <path d="M50 28 C35 20, 21 29, 22 45 C23 50, 19 54, 21 57 C23 59, 25 60, 25 62 C25 64, 27 65, 26 67 C25 71, 31 74, 41 72 L45 72 L45 48 Z" fill="#E86A42"/>
+              <path d="M46 27 C37 26, 30 33, 30 43 C27 48, 23 53, 25 56 C27 59, 28 66, 35 67 L45 67 Z" fill="#9BC3B5"/>
+              <path d="M27 43 Q33 39 39 43" stroke="#17324D" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M29 47 Q33 45 37 47 Q33 49 29 47 Z" fill="#17324D"/>
+              <path d="M25 61 Q28 60 30 61 Q28 63 25 61 Z" fill="#17324D"/>
+              <path d="M50 28 C64 21, 76 30, 74 45 C73 50, 78 54, 76 57 C74 59, 72 60, 72 62 C72 64, 70 65, 71 67 C72 71, 66 74, 56 72 L54 72 L54 48 Z" fill="#9BC3B5"/>
+              <path d="M64 29 C71 33, 73 41, 72 47 C75 51, 78 55, 75 58 C73 61, 72 67, 65 69 L58 69 L61 45 Z" fill="#E86A42"/>
+              <path d="M59 47 Q64 50 69 47" stroke="#17324D" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M68 61 Q71 60 73 61 Q71 63 68 61 Z" fill="#17324D"/>
+              <path d="M50 26 C42 35, 42 48, 50 56 C58 48, 58 35, 50 26 Z" fill="#17324D"/>
+              <circle cx="50" cy="57" r="7" fill="#D9A72E"/>
+              <path d="M43 57 C38 56, 36 52, 39 49 C42 51, 44 54, 43 57 Z" fill="#7EA89C"/>
+              <path d="M57 57 C62 56, 64 52, 61 49 C58 51, 56 54, 57 57 Z" fill="#7EA89C"/>
+              <path d="M50 56 C46 63, 45 71, 50 75 C55 71, 54 63, 50 56 Z" fill="#F5F4EF"/>
+              <path d="M36 75 C32 78, 38 82, 50 82 C62 82, 68 78, 64 75" stroke="#E86A42" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M27 77 C21 82, 31 87, 50 87 C69 87, 79 82, 73 77" stroke="#E86A42" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M20 80 C15 86, 28 92, 50 92 C72 92, 85 86, 80 80" stroke="#E86A42" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-sm sm:text-base text-forest-700 dark:text-forest-400 leading-none uppercase">QueueMate</h1>
+            <p class="text-[10px] sm:text-xs text-slate-500 dark:text-forest-300/70 font-medium mt-0.5">Peaceful Koi Pond</p>
+          </div>
+        </button>
+
+        <!-- Right Controls (Points, Guide, Notifications, Profile/Settings, Theme) -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-1.5 bg-forest-100 dark:bg-forest-850 px-2.5 sm:px-3 py-1.5 rounded-full border border-forest-300/50 dark:border-forest-700/50">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-forest-700 dark:text-forest-400"></i>
+            <span id="header-points" class="font-display text-xs sm:text-sm text-forest-700 dark:text-forest-300">0</span>
+          </div>
+          <button type="button" onclick="openModal('guide-modal')" aria-label="Tutorial and Pond Rules" title="How to Play & Pond Rules" class="p-2 rounded-full bg-forest-100 dark:bg-forest-850 text-forest-700 dark:text-forest-300 hover:bg-forest-300/40 dark:hover:bg-forest-800 transition">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="openNotifications()" aria-label="Notifications" title="Notifications" class="relative p-2 rounded-full bg-forest-100 dark:bg-forest-850 text-forest-700 dark:text-forest-300 hover:bg-forest-300/40 dark:hover:bg-forest-800 transition">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500"></span>
+          </button>
+          <button type="button" onclick="openModal('settings-modal')" aria-label="Profile and Settings" title="Profile & Settings" class="p-2 rounded-full bg-forest-100 dark:bg-forest-850 text-forest-700 dark:text-forest-300 hover:bg-forest-300/40 dark:hover:bg-forest-800 transition">
+            <i data-lucide="user-cog" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="theme-toggle" aria-label="Toggle Dark or Light Theme" title="Switch Theme" class="p-2 rounded-full bg-forest-100 dark:bg-forest-850 text-forest-700 dark:text-forest-300 hover:bg-forest-300/40 dark:hover:bg-forest-800 transition">
+            <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="flex-1 w-full px-4 sm:px-6 lg:px-10 pt-5 pb-28 app-scroll">
+
+      <!-- ==================== TAB 1: SANCTUARY ==================== -->
+      <section id="tab-grove" class="tab-panel space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="font-display text-sm sm:text-lg text-forest-700 dark:text-forest-400 uppercase">Peaceful Koi Pond</h2>
+            <p class="text-xs text-slate-500 dark:text-forest-300/70 mt-0.5">Reflect daily to keep your pond clear and koi calm.</p>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 shrink-0">
+            <span class="text-sm">🔥</span>
+            <div class="leading-tight text-right">
+              <p class="font-display text-xs text-amber-600 dark:text-amber-400"><span id="streak-count">0</span> DAYS</p>
+              <p class="text-[10px] text-slate-500 dark:text-forest-300/70">Calm Streak</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Koi Pond Visual Container -->
+        <div class="rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-800 p-4 sm:p-6 shadow-sm space-y-4">
+          <!-- Input Feedback Banner -->
+          <div id="pond-input-banner" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="pond-input-badge" class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px]">INPUT: Good Queue</span>
+              <span class="text-slate-400">→</span>
+              <span id="pond-input-desc" class="font-medium text-emerald-700 dark:text-emerald-200">Clear Water + Happy Koi</span>
+            </div>
+            <span id="pond-input-pts" class="font-display text-emerald-600 dark:text-emerald-400 text-xs shrink-0">+25 PTS</span>
+          </div>
+
+          <!-- Oval Koi Pond SVG (matching original design) -->
+          <div class="relative w-full py-2 flex items-center justify-center">
+            <svg id="pond-svg" viewBox="0 0 360 210" class="w-full max-w-md h-auto drop-shadow-lg">
+              <defs>
+                <radialGradient id="waterGradClear" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1E8C75"/>
+                  <stop offset="65%" stop-color="#0E5A4C"/>
+                  <stop offset="100%" stop-color="#08362F"/>
+                </radialGradient>
+                <radialGradient id="waterGradMurky" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#6B5B2E"/>
+                  <stop offset="65%" stop-color="#4A3B1B"/>
+                  <stop offset="100%" stop-color="#292110"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Outer Pond Rim / Bank -->
+              <ellipse cx="180" cy="105" rx="142" ry="82" fill="#17241D" stroke="#0F1914" stroke-width="4"/>
+              <!-- Inner Water Oval -->
+              <ellipse id="pond-water" cx="180" cy="105" rx="132" ry="74" fill="url(#waterGradClear)"/>
+
+              <!-- Stones / Pebbles around the rim -->
+              <ellipse cx="62" cy="82" rx="11" ry="7" fill="#5D6F7A"/>
+              <ellipse cx="52" cy="112" rx="12" ry="8" fill="#8B9CA7"/>
+              <ellipse cx="66" cy="142" rx="10" ry="6.5" fill="#C7D2D8"/>
+              <ellipse cx="292" cy="78" rx="11" ry="6.5" fill="#536570"/>
+              <ellipse cx="304" cy="118" rx="10" ry="6.5" fill="#6E808C"/>
+
+              <!-- Lily Pads & Flowers -->
+              <g transform="translate(108,136)">
+                <ellipse cx="0" cy="0" rx="17" ry="12" fill="#2E7D32" opacity="0.9"/>
+                <circle cx="6" cy="-2" r="5" fill="#F48FB1"/>
+                <circle cx="6" cy="-2" r="2.5" fill="#FCE4EC"/>
+              </g>
+              <g transform="translate(232,76)">
+                <ellipse cx="0" cy="0" rx="16" ry="11" fill="#388E3C" opacity="0.85"/>
+                <circle cx="6" cy="-10" r="4" fill="#81C784" opacity="0.7"/>
+              </g>
+
+              <!-- Gentle Water Ripples -->
+              <ellipse cx="155" cy="105" rx="34" ry="18" fill="none" stroke="#A7F3D0" stroke-width="1" opacity="0.35"/>
+              <ellipse cx="215" cy="128" rx="26" ry="14" fill="none" stroke="#A7F3D0" stroke-width="1" opacity="0.35"/>
+
+              <!-- Glowing Firefly / Spec Dots -->
+              <circle cx="118" cy="64" r="2.2" fill="#FEF08A" opacity="0.9"/>
+              <circle cx="252" cy="54" r="2.6" fill="#FDE047" opacity="0.85"/>
+
+              <!-- Koi Fish 1 (Orange) -->
+              <g transform="translate(132,96)">
+                <g class="koi-1">
+                  <path d="M-24,0 C-14,-8 8,-8 22,0 C8,8 -14,8 -24,0 Z" fill="#FF7043"/>
+                  <polygon points="-22,0 -34,-8 -30,0 -34,8" fill="#FF8A65"/>
+                  <circle cx="14" cy="-2" r="1.4" fill="#101A14"/>
+                  <circle cx="4" cy="0" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+                </g>
+              </g>
+
+              <!-- Koi Fish 2 (White & Red Kohaku) -->
+              <g transform="translate(226,136)">
+                <g class="koi-2">
+                  <path d="M-24,0 C-14,-7.5 10,-7.5 22,0 C10,7.5 -14,7.5 -24,0 Z" fill="#F8FAFC"/>
+                  <polygon points="20,0 32,-7 28,0 32,7" fill="#E2E8F0"/>
+                  <circle cx="4" cy="0" r="4.2" fill="#EF4444"/>
+                  <circle cx="-13" cy="-1.5" r="1.3" fill="#101A14"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Clarity Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-medium">
+              <span id="pond-health-label" class="text-forest-700 dark:text-forest-300">Crystal Clear Water — Koi swimming freely!</span>
+              <span id="pond-health-percent" class="font-display text-forest-700 dark:text-forest-400">0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-forest-100 dark:bg-forest-950 overflow-hidden border border-forest-300/40 dark:border-forest-800">
+              <div id="pond-health-bar" class="h-full bg-gradient-to-r from-forest-600 to-emerald-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- CTA to Reflect -->
+          <button type="button" onclick="switchTab('reflect')" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Log Daily Queue Reflection
+          </button>
+
+          <!-- Quick Rules & Recovery Bar (Addresses Survey: "How to clean murky pond" & "Points/% rules unclear") -->
+          <div class="rounded-xl bg-forest-50 dark:bg-forest-900/70 border border-forest-300/40 dark:border-forest-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 dark:text-forest-100">
+              <span><strong>Good Manner:</strong> +25 PTS, +12% clarity</span>
+              <span class="hidden sm:inline text-slate-400">•</span>
+              <span><strong>Slipped Up:</strong> -10% clarity</span>
+              <span class="hidden sm:inline text-slate-400">•</span>
+              <span><strong>Quiz:</strong> +30 PTS</span>
+            </div>
+            <button type="button" onclick="openModal('guide-modal')" class="text-forest-700 dark:text-forest-400 font-bold hover:underline shrink-0 self-start sm:self-auto">
+              How to recover murky pond →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: REFLECT ==================== -->
+      <section id="tab-reflect" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="font-display text-sm sm:text-lg text-forest-700 dark:text-forest-400 uppercase">Log Daily Queue Reflection</h2>
+          <p class="text-xs text-slate-500 dark:text-forest-300/70 mt-0.5">Track your queue habits to build patience and clear your Koi Pond.</p>
+        </div>
+
+        <form id="reflection-form" onsubmit="saveReflection(event)" class="rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-800 p-4 sm:p-6 shadow-sm space-y-5">
+          <!-- Queue Location -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">1. Queue Location</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="selectChip('location', 'Cafeteria / Food', this)" class="chip-location active-chip p-2.5 rounded-xl border border-forest-500 bg-forest-500/15 text-xs font-medium text-forest-800 dark:text-white transition">🍱 Cafeteria / Food</button>
+              <button type="button" onclick="selectChip('location', 'Bus / Transit', this)" class="chip-location p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">🚌 Bus / Transit</button>
+              <button type="button" onclick="selectChip('location', 'Lift / Doorway', this)" class="chip-location p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">🛗 Lift / Doorway</button>
+              <button type="button" onclick="selectChip('location', 'Counter / Shop', this)" class="chip-location p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">🛍️ Counter / Shop</button>
+            </div>
+          </div>
+
+          <!-- Queue Behavior -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">2. Queue Behavior</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="selectBehavior('good', this)" class="behavior-btn p-3 rounded-xl border-2 border-forest-500 bg-forest-500/15 text-xs sm:text-sm font-bold text-forest-800 dark:text-white flex items-center justify-center gap-2 transition">
+                <span>🌱</span> Good Manner (+25 PTS)
+              </button>
+              <button type="button" onclick="selectBehavior('bad', this)" class="behavior-btn p-3 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs sm:text-sm font-bold text-slate-700 dark:text-forest-100 flex items-center justify-center gap-2 transition">
+                <span>🍂</span> Slipped Up
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Pond Preview (Unsaved) -->
+          <div id="pond-preview-box" class="rounded-2xl p-4 border-2 border-dashed border-emerald-500/50 bg-emerald-500/5 dark:bg-forest-900/80 space-y-2.5 transition-all duration-300">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300" id="preview-badge">
+                👁️ Live Preview (Not Saved Yet)
+              </span>
+              <span id="preview-impact" class="text-[11px] font-display text-emerald-600 dark:text-emerald-400">+25 PTS • +12% Clarity</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-24 sm:w-28 shrink-0">
+                <svg viewBox="0 0 180 105" class="w-full h-auto drop-shadow">
+                  <ellipse cx="90" cy="52" rx="74" ry="42" fill="#17241D" stroke="#0F1914" stroke-width="2.5"/>
+                  <ellipse id="preview-pond-water" cx="90" cy="52" rx="68" ry="37" fill="url(#waterGradClear)"/>
+                  <ellipse cx="54" cy="68" rx="9" ry="6" fill="#2E7D32" opacity="0.9"/>
+                  <circle cx="57" cy="67" r="2.5" fill="#F48FB1"/>
+                  <ellipse cx="116" cy="38" rx="8" ry="5.5" fill="#388E3C" opacity="0.85"/>
+                  <path d="M58,48 C64,43 74,43 82,48 C74,53 64,53 58,48 Z" fill="#FF7043"/>
+                  <path d="M100,66 C106,61 116,61 124,66 C116,71 106,71 100,66 Z" fill="#F8FAFC"/>
+                </svg>
+              </div>
+              <div class="space-y-1 flex-1 min-w-0">
+                <p id="preview-status-title" class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300">Crystal Clear Water — Happy Koi!</p>
+                <p id="preview-status-desc" class="text-[11px] sm:text-xs text-slate-600 dark:text-forest-100/80 leading-relaxed">
+                  Choosing <strong>Good Manner</strong> will clear your pond from <span id="preview-cur-hp">80%</span> to <strong id="preview-new-hp">92%</strong>. Click <em>Save Reflection</em> below to apply.
+                </p>
+                <div class="pt-1 space-y-1">
+                  <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-forest-300/80">
+                    <span>Clarity Preview</span>
+                    <span id="preview-bar-label">80% → 92% (+12%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-forest-100 dark:bg-forest-950 overflow-hidden border border-forest-300/40 dark:border-forest-800">
+                    <div id="preview-health-bar" class="h-full bg-gradient-to-r from-forest-600 to-emerald-400 rounded-full transition-all duration-300" style="width: 92%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patience Factor -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">3. Patience Factor</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="selectChip('factor', 'Took Deep Breath', this)" class="chip-factor p-2.5 rounded-xl border border-forest-500 bg-forest-500/15 text-xs font-medium text-forest-800 dark:text-white transition">🌬️ Deep Breath</button>
+              <button type="button" onclick="selectChip('factor', 'Empathy for others', this)" class="chip-factor p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">💛 Empathy</button>
+              <button type="button" onclick="selectChip('factor', 'Listen to Music', this)" class="chip-factor p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">🎧 Music</button>
+              <button type="button" onclick="selectChip('factor', 'Left extra time', this)" class="chip-factor p-2.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 text-xs font-medium text-slate-700 dark:text-forest-100 transition">⏰ Extra Time</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Optional Details (Streamlines Self-Reflection steps) -->
+          <details class="rounded-xl border border-forest-300/40 dark:border-forest-800 bg-forest-50/40 dark:bg-forest-900/50 p-3.5 group">
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400 flex items-center justify-between list-none">
+              <span>+ Add Space Rating & Optional Note (Optional)</span>
+              <span class="text-[11px] font-normal text-slate-500 dark:text-forest-300/70">Tap to expand</span>
+            </summary>
+            <div class="pt-4 space-y-4">
+              <!-- Personal Space Rating Slider -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="space-slider" class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">Personal Space Rating</label>
+                  <span id="space-slider-val" class="font-display text-sm text-forest-700 dark:text-forest-400">8 / 10</span>
+                </div>
+                <input id="space-slider" type="range" min="1" max="10" value="8" oninput="document.getElementById('space-slider-val').textContent = this.value + ' / 10'" class="w-full accent-forest-600 cursor-pointer">
+              </div>
+
+              <!-- Optional Note -->
+              <div class="space-y-2">
+                <label for="reflection-note" class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">Optional Note</label>
+                <textarea id="reflection-note" rows="3" placeholder="What helped you stay calm or what would you do differently next time?" class="w-full rounded-xl p-3 text-xs sm:text-sm bg-white dark:bg-forest-900 border border-forest-300/50 dark:border-forest-800 text-slate-800 dark:text-forest-50 focus:outline-none focus:border-forest-500"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm shadow transition">
+            Save Reflection
+          </button>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 3: QUIZZES ==================== -->
+      <section id="tab-scenarios" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Daily Patience Challenges -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-800 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display text-xs sm:text-sm text-forest-700 dark:text-forest-400">Daily Patience Challenges</h2>
+              <span class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-forest-100 dark:bg-forest-800 text-forest-700 dark:text-forest-300 shrink-0">+15 PTS each</span>
+            </div>
+            <div class="space-y-2.5">
+              <label class="flex items-center gap-3 p-3 rounded-xl bg-forest-50 dark:bg-forest-900/80 border border-forest-300/40 dark:border-forest-800 cursor-pointer hover:border-forest-500/60 transition">
+                <input type="checkbox" onchange="toggleChallenge(this, 15)" class="w-4 h-4 accent-forest-600 rounded shrink-0">
+                <span class="text-xs sm:text-sm text-slate-700 dark:text-forest-100 flex-1 leading-relaxed">Take 3 slow breaths instead of checking your watch in a slow line</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl bg-forest-50 dark:bg-forest-900/80 border border-forest-300/40 dark:border-forest-800 cursor-pointer hover:border-forest-500/60 transition">
+                <input type="checkbox" onchange="toggleChallenge(this, 15)" class="w-4 h-4 accent-forest-600 rounded shrink-0">
+                <span class="text-xs sm:text-sm text-slate-700 dark:text-forest-100 flex-1 leading-relaxed">Step aside to let passengers exit the lift/bus before boarding</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Real-Life Scenario Quiz -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-forest-700 dark:text-forest-400">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> Real-Life Scenario Quiz
+              </span>
+              <span id="quiz-counter" class="font-display text-xs sm:text-sm text-slate-500 dark:text-forest-300">1 / 3</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-forest-100/70 dark:bg-forest-900 border border-forest-300/40 dark:border-forest-800">
+                <span id="quiz-tag" class="text-[10px] sm:text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-forest-700 text-white">Campus Cafeteria</span>
+                <p id="quiz-question" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-white mt-2.5 leading-relaxed"></p>
+              </div>
+              <div id="quiz-options" class="space-y-2.5"></div>
+              <div id="quiz-feedback" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border"></div>
+              <button type="button" id="next-quiz-btn" onclick="nextScenario()" class="hidden w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm transition">
+                Next Scenario →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BADGES ==================== -->
+      <section id="tab-badges" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="font-display text-sm sm:text-lg text-forest-700 dark:text-forest-400 uppercase">Badges & Reflection Journal</h2>
+          <p class="text-xs text-slate-500 dark:text-forest-300/70 mt-0.5">Celebrate your queue patience milestones and review past logs.</p>
+        </div>
+
+        <!-- Badges Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-forest-850 border border-forest-500/50 p-4 text-center space-y-1.5 shadow-sm">
+            <div class="text-2xl">🌱</div>
+            <p class="text-xs font-bold text-forest-700 dark:text-forest-300">First Step</p>
+            <p class="text-[10px] text-slate-500 dark:text-forest-300/70">Logged 1st reflection</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-forest-850 border border-forest-500/50 p-4 text-center space-y-1.5 shadow-sm">
+            <div class="text-2xl">🔥</div>
+            <p class="text-xs font-bold text-forest-700 dark:text-forest-300">3-Day Calm</p>
+            <p class="text-[10px] text-slate-500 dark:text-forest-300/70">Maintained 3-day streak</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-forest-850 border border-slate-200 dark:border-forest-800 p-4 text-center space-y-1.5 opacity-60">
+            <div class="text-2xl">🪷</div>
+            <p class="text-xs font-bold text-slate-600 dark:text-forest-200">Lotus Master</p>
+            <p class="text-[10px] text-slate-500 dark:text-forest-300/70">Reach 250 Points</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-forest-850 border border-slate-200 dark:border-forest-800 p-4 text-center space-y-1.5 opacity-60">
+            <div class="text-2xl">👑</div>
+            <p class="text-xs font-bold text-slate-600 dark:text-forest-200">Quiz Champion</p>
+            <p class="text-[10px] text-slate-500 dark:text-forest-300/70">Master all 3 scenarios</p>
+          </div>
+        </div>
+
+        <!-- Reflection Journal -->
+        <div class="rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-800 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xs sm:text-sm text-forest-700 dark:text-forest-400">Recent Reflection Journal</h3>
+            <span class="text-[11px] text-slate-500 dark:text-forest-300/70">You can edit or delete entries</span>
+          </div>
+          <div id="journal-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Guide / Tutorial & Pond Rules Modal -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-700 shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm sm:text-base text-forest-700 dark:text-forest-400">Quick Guide & Pond Rules</h3>
+          <button type="button" onclick="closeModal('guide-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-forest-800 text-slate-500 dark:text-forest-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-forest-100 leading-relaxed">
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <p class="font-bold text-emerald-700 dark:text-emerald-300">💧 How to Clean / Recover a Murky Pond</p>
+            <p class="mt-1">Whenever pond clarity drops below <strong>50%</strong>, log a <strong>Good Manner</strong> reflection on the <em>Reflect</em> tab. Each Good Manner boosts clarity by <strong>+12%</strong> and earns <strong>+25 PTS</strong>.</p>
+          </div>
+          <ul class="space-y-1.5 list-disc list-inside text-xs sm:text-sm">
+            <li><strong>Good Manner reflection:</strong> +25 PTS &amp; +12% clarity</li>
+            <li><strong>Slipped Up reflection:</strong> 0 PTS &amp; -10% clarity (min 20%)</li>
+            <li><strong>Daily Patience Challenge:</strong> +15 PTS each</li>
+            <li><strong>Scenario Quiz (correct):</strong> +30 PTS</li>
+            <li><strong>Homepage shortcut:</strong> Tap the <strong>QueueMate</strong> logo anytime.</li>
+          </ul>
+        </div>
+        <button type="button" onclick="closeModal('guide-modal')" class="w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm transition">
+          Got It!
+        </button>
+      </div>
+    </div>
+
+    <!-- Profile & Settings Modal (Includes Font Size & Colour Theme Options) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-700 shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm sm:text-base text-forest-700 dark:text-forest-400">Profile & Settings</h3>
+          <button type="button" onclick="closeModal('settings-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-forest-800 text-slate-500 dark:text-forest-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="space-y-1.5">
+            <label for="profile-name-input" class="font-bold text-forest-700 dark:text-forest-300">Display Name</label>
+            <input id="profile-name-input" type="text" value="Student" class="w-full rounded-xl px-3 py-2 bg-forest-50 dark:bg-forest-900 border border-forest-300/50 dark:border-forest-800 text-slate-800 dark:text-white focus:outline-none focus:border-forest-500">
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="font-bold text-forest-700 dark:text-forest-300 block">Text Size</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setFontSize('normal')" id="font-normal-btn" class="p-2 rounded-xl border border-forest-500 bg-forest-500/15 font-bold text-forest-800 dark:text-white">Normal</button>
+              <button type="button" onclick="setFontSize('large')" id="font-large-btn" class="p-2 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 font-bold text-slate-700 dark:text-forest-100">Larger Text</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="font-bold text-forest-700 dark:text-forest-300 block">Accent Colour Theme</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setAccentTheme('forest')" class="p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-xs font-bold text-emerald-700 dark:text-emerald-300">Forest</button>
+              <button type="button" onclick="setAccentTheme('ocean')" class="p-2 rounded-xl border border-sky-500/60 bg-sky-500/15 text-xs font-bold text-sky-700 dark:text-sky-300">Ocean</button>
+              <button type="button" onclick="setAccentTheme('sunset')" class="p-2 rounded-xl border border-amber-500/60 bg-amber-500/15 text-xs font-bold text-amber-700 dark:text-amber-300">Sunset</button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-forest-50 dark:bg-forest-900 border border-forest-300/40 dark:border-forest-800 cursor-pointer">
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-forest-100">Daily Queue Reminder Notification</span>
+            <input id="reminder-toggle" type="checkbox" checked class="w-4 h-4 accent-forest-600">
+          </label>
+        </div>
+        <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm transition">
+          Save Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-700 shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm sm:text-base text-forest-700 dark:text-forest-400">Notifications</h3>
+          <button type="button" onclick="closeModal('notif-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-forest-800 text-slate-500 dark:text-forest-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-forest-50 dark:bg-forest-900 border border-forest-300/40 dark:border-forest-800">
+            <p class="font-bold text-forest-700 dark:text-forest-300">🔥 Start Your Calm Streak!</p>
+            <p class="text-slate-600 dark:text-forest-100/80 mt-0.5">Log a quick reflection today to start building your koi pond clarity.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-forest-50 dark:bg-forest-900 border border-forest-300/40 dark:border-forest-800">
+            <p class="font-bold text-forest-700 dark:text-forest-300">🎮 New Scenario Ready</p>
+            <p class="text-slate-600 dark:text-forest-100/80 mt-0.5">Complete the Quizzes tab to earn +30 Patience Points.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('notif-modal')" class="w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-bold text-xs sm:text-sm transition">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Journal Entry Modal -->
+    <div id="edit-journal-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-forest-850 border border-forest-300/50 dark:border-forest-700 shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm sm:text-base text-forest-700 dark:text-forest-400">Edit Journal Entry</h3>
+          <button type="button" onclick="closeModal('edit-journal-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-forest-800 text-slate-500 dark:text-forest-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <textarea id="edit-journal-textarea" rows="4" class="w-full rounded-xl p-3 text-xs sm:text-sm bg-forest-50 dark:bg-forest-900 border border-forest-300/50 dark:border-forest-800 text-slate-800 dark:text-white focus:outline-none focus:border-forest-500"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('edit-journal-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-forest-700 text-xs sm:text-sm font-bold text-slate-600 dark:text-forest-200">Cancel</button>
+          <button type="button" onclick="saveEditedJournal()" class="flex-1 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-600 text-white text-xs sm:text-sm font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40 transition-all duration-300 opacity-0 translate-y-3">
+      <div class="bg-forest-950 dark:bg-forest-100 text-white dark:text-forest-950 px-4 py-3 rounded-2xl shadow-xl border border-forest-500/40 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+        <span id="toast-emoji" class="text-base">💧</span>
+        <span id="toast-message">Your Koi Sanctuary was updated!</span>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-forest-950/95 backdrop-blur-md border-t border-forest-300/40 dark:border-forest-800 z-30">
+      <div class="w-full px-2 sm:px-6 lg:px-10 py-2 flex items-center justify-around">
+        <button type="button" onclick="switchTab('grove')" data-tab="grove" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-xl text-forest-700 dark:text-forest-400 font-bold transition">
+          <i data-lucide="waves" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[10px] sm:text-xs">Sanctuary</span>
+        </button>
+        <button type="button" onclick="switchTab('reflect')" data-tab="reflect" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-xl text-slate-400 dark:text-forest-300/60 hover:text-forest-600 transition">
+          <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[10px] sm:text-xs">Reflect</span>
+        </button>
+        <button type="button" onclick="switchTab('scenarios')" data-tab="scenarios" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-xl text-slate-400 dark:text-forest-300/60 hover:text-forest-600 transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[10px] sm:text-xs">Quizzes</span>
+        </button>
+        <button type="button" onclick="switchTab('badges')" data-tab="badges" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-xl text-slate-400 dark:text-forest-300/60 hover:text-forest-600 transition">
+          <i data-lucide="award" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[10px] sm:text-xs">Badges</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const state = {
+      points: 0,
+      pondHealth: 0,
+      streak: 0,
+      lastReflectionDate: null,
+      reflections: 0,
+      scenariosMastered: 0,
+      quizIndex: 0,
+      quizAnswered: false,
+      location: 'Cafeteria / Food',
+      behavior: 'good',
+      factor: 'Took Deep Breath',
+      tipIndex: 0,
+      displayName: 'Student',
+      editingJournalId: null,
+      journal: [
+        {
+          id: 1,
+          location: 'Cafeteria / Food',
+          behavior: 'good',
+          note: "Asked politely before stepping in line. Kept arm's length space.",
+          space: 9
+        }
+      ]
+    };
+
+    const tips = [
+      "Leave at least one arm's length of personal space behind the person in front of you.",
+      "Always step aside to let people exit lifts and buses before boarding.",
+      "When unsure if someone is in line, ask politely: 'Excuse me, are you in the queue?'",
+      "Taking 3 slow breaths helps reset impatience when a line moves slowly."
+    ];
+
+    const scenarios = [
+      {
+        tag: 'Campus Cafeteria',
+        question: 'You have a lecture in 10 minutes and the lunch queue is long. You notice a small gap near the front where someone is looking at the menu board. What should you do?',
+        options: [
+          { text: 'Ask politely: "Excuse me, are you in the queue?" before stepping in.', correct: true, feedback: 'Spot on! Checking first respects fellow students and avoids accidental queue-jumping.' },
+          { text: 'Quickly step into the gap since they look distracted.', correct: false, feedback: 'Cutting ahead creates tension and slows down counter staff.' },
+          { text: 'Stand right behind their shoulder and sigh loudly so they hurry.', correct: false, feedback: 'Crowding personal space makes others uncomfortable. Stepping back keeps your Koi Pond calm.' }
+        ]
+      },
+      {
+        tag: 'Campus Bus Stop',
+        question: 'The campus shuttle arrives during peak hour. You were waiting near the bench, while 6 other students formed a line near the sign. How do you board?',
+        options: [
+          { text: 'Walk straight to the front door from the bench to get a seat.', correct: false, feedback: "Waiting near a bench doesn't reserve a front spot ahead of an established line." },
+          { text: 'Join the back of the line formed at the bus sign calmly.', correct: true, feedback: 'Awesome! Respecting the visible queue line builds mutual trust and clears your Koi Pond.' },
+          { text: 'Push forward as soon as the doors open before riders exit.', correct: false, feedback: 'Letting passengers exit first makes boarding faster for everyone.' }
+        ]
+      },
+      {
+        tag: 'Lift / Elevator',
+        question: 'You are waiting for the library lift with two others. When the doors open, a student carrying heavy books is trying to step out. What is the best manner?',
+        options: [
+          { text: 'Step aside to create a clear path and hold the door open.', correct: true, feedback: 'Great empathy! Small courteous actions reduce stress and earn you +30 Patience Points.' },
+          { text: 'Squeeze in immediately before the doors close.', correct: false, feedback: 'Rushing in blocks the exit path and causes unnecessary bumping.' }
+        ]
+      }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderQuiz();
+      renderJournal();
+      updateUI();
+      updatePondPreview();
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const html = document.documentElement;
+        html.classList.toggle('dark');
+        const isDark = html.classList.contains('dark');
+        document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-forest-700', active);
+        btn.classList.toggle('dark:text-forest-400', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('dark:text-forest-300/60', !active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateUI() {
+      document.getElementById('header-points').textContent = state.points;
+      document.getElementById('streak-count').textContent = state.streak;
+      const statRef = document.getElementById('stat-reflections');
+      if (statRef) statRef.textContent = state.reflections;
+      const statScen = document.getElementById('stat-scenarios');
+      if (statScen) statScen.textContent = `${state.scenariosMastered} / ${scenarios.length}`;
+      document.getElementById('pond-health-percent').textContent = `${state.pondHealth}%`;
+      document.getElementById('pond-health-bar').style.width = `${state.pondHealth}%`;
+
+      const water = document.getElementById('pond-water');
+      const label = document.getElementById('pond-health-label');
+      const banner = document.getElementById('pond-input-banner');
+      const badge = document.getElementById('pond-input-badge');
+      const desc = document.getElementById('pond-input-desc');
+      const pts = document.getElementById('pond-input-pts');
+
+      if (state.pondHealth >= 60) {
+        if (water) water.setAttribute('fill', 'url(#waterGradClear)');
+        if (label) label.textContent = 'Crystal Clear Water — Koi swimming freely!';
+        if (banner) banner.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs sm:text-sm';
+        if (badge) { badge.textContent = 'INPUT: Good Queue'; badge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px]'; }
+        if (desc) { desc.textContent = 'Clear Water + Happy Koi'; desc.className = 'font-medium text-emerald-700 dark:text-emerald-200'; }
+        if (pts) { pts.textContent = '+25 PTS'; pts.className = 'font-display text-emerald-600 dark:text-emerald-400 text-xs shrink-0'; }
+      } else {
+        if (water) water.setAttribute('fill', 'url(#waterGradMurky)');
+        if (label) label.textContent = 'Smelly & Murky Pond — Koi stressed! Reflect to clean';
+        if (banner) banner.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs sm:text-sm';
+        if (badge) { badge.textContent = 'INPUT: Bad Queue'; badge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px]'; }
+        if (desc) { desc.textContent = 'Murky Pond + Stressed Koi'; desc.className = 'font-medium text-amber-700 dark:text-amber-200'; }
+        if (pts) { pts.textContent = 'WARNING'; pts.className = 'font-display text-amber-600 dark:text-amber-400 text-xs shrink-0'; }
+      }
+    }
+
+    function nextTip() {
+      state.tipIndex = (state.tipIndex + 1) % tips.length;
+      document.getElementById('space-tip-text').textContent = `"${tips[state.tipIndex]}"`;
+    }
+
+    function selectChip(group, value, el) {
+      state[group] = value;
+      document.querySelectorAll(`.chip-${group}`).forEach(b => {
+        b.classList.remove('border-forest-500', 'bg-forest-500/15', 'text-forest-800', 'dark:text-white');
+        b.classList.add('border-slate-200', 'dark:border-forest-800', 'bg-forest-50/50', 'dark:bg-forest-900', 'text-slate-700', 'dark:text-forest-100');
+      });
+      el.classList.remove('border-slate-200', 'dark:border-forest-800', 'bg-forest-50/50', 'dark:bg-forest-900', 'text-slate-700', 'dark:text-forest-100');
+      el.classList.add('border-forest-500', 'bg-forest-500/15', 'text-forest-800', 'dark:text-white');
+    }
+
+    function selectBehavior(type, el) {
+      state.behavior = type;
+      document.querySelectorAll('.behavior-btn').forEach(b => {
+        b.classList.remove('border-2', 'border-forest-500', 'bg-forest-500/15', 'text-forest-800', 'dark:text-white', 'border-amber-500', 'bg-amber-500/15', 'text-amber-800', 'dark:text-amber-200');
+        b.classList.add('border', 'border-slate-200', 'dark:border-forest-800', 'bg-forest-50/50', 'dark:bg-forest-900', 'text-slate-700', 'dark:text-forest-100');
+      });
+      el.classList.remove('border', 'border-slate-200', 'dark:border-forest-800', 'bg-forest-50/50', 'dark:bg-forest-900', 'text-slate-700', 'dark:text-forest-100');
+      if (type === 'good') {
+        el.classList.add('border-2', 'border-forest-500', 'bg-forest-500/15', 'text-forest-800', 'dark:text-white');
+      } else {
+        el.classList.add('border-2', 'border-amber-500', 'bg-amber-500/15', 'text-amber-800', 'dark:text-white');
+      }
+      updatePondPreview();
+    }
+
+    function updatePondPreview() {
+      const box = document.getElementById('pond-preview-box');
+      const badge = document.getElementById('preview-badge');
+      const impact = document.getElementById('preview-impact');
+      const water = document.getElementById('preview-pond-water');
+      const title = document.getElementById('preview-status-title');
+      const desc = document.getElementById('preview-status-desc');
+      const bar = document.getElementById('preview-health-bar');
+      const barLabel = document.getElementById('preview-bar-label');
+      if (!box) return;
+
+      const curHp = state.pondHealth;
+      if (state.behavior === 'good') {
+        const nextHp = Math.min(100, curHp + 12);
+        const diff = nextHp - curHp;
+        box.className = 'rounded-2xl p-4 border-2 border-dashed border-emerald-500/50 bg-emerald-500/5 dark:bg-forest-900/80 space-y-2.5 transition-all duration-300';
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300';
+        impact.className = 'text-[11px] font-display text-emerald-600 dark:text-emerald-400';
+        impact.textContent = `+25 PTS • +${diff}% Clarity`;
+        water.setAttribute('fill', 'url(#waterGradClear)');
+        title.className = 'text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300';
+        title.textContent = 'Crystal Clear Water — Happy Koi!';
+        desc.innerHTML = `Choosing <strong>Good Manner</strong> will clear your pond from <strong>${curHp}%</strong> to <strong>${nextHp}%</strong>. Click <em>Save Reflection</em> below to apply.`;
+        if (bar) {
+          bar.style.width = `${nextHp}%`;
+          bar.className = 'h-full bg-gradient-to-r from-forest-600 to-emerald-400 rounded-full transition-all duration-300';
+        }
+        if (barLabel) barLabel.textContent = `${curHp}% → ${nextHp}% (+${diff}%)`;
+      } else {
+        const nextHp = Math.max(20, curHp - 10);
+        const diff = curHp - nextHp;
+
+        if (nextHp >= 50) {
+          box.className = 'rounded-2xl p-4 border-2 border-dashed border-emerald-500/50 bg-emerald-500/5 dark:bg-forest-900/80 space-y-2.5 transition-all duration-300';
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300';
+          impact.className = 'text-[11px] font-display text-emerald-600 dark:text-emerald-400';
+          impact.textContent = `0 PTS • -${diff}% Clarity`;
+          water.setAttribute('fill', 'url(#waterGradClear)');
+          title.className = 'text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300';
+          title.textContent = 'Still Okay — Koi Are Calm';
+          desc.innerHTML = `Choosing <strong>Slipped Up</strong> will lower pond clarity from <strong>${curHp}%</strong> to <strong>${nextHp}%</strong>, which is still okay (above 50%). Click <em>Save Reflection</em> below to apply.`;
+          if (bar) {
+            bar.style.width = `${nextHp}%`;
+            bar.className = 'h-full bg-gradient-to-r from-forest-600 to-emerald-400 rounded-full transition-all duration-300';
+          }
+        } else {
+          box.className = 'rounded-2xl p-4 border-2 border-dashed border-amber-500/50 bg-amber-500/5 dark:bg-forest-900/80 space-y-2.5 transition-all duration-300';
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300';
+          impact.className = 'text-[11px] font-display text-amber-600 dark:text-amber-400';
+          impact.textContent = `0 PTS • -${diff}% Clarity`;
+          water.setAttribute('fill', 'url(#waterGradMurky)');
+          title.className = 'text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300';
+          title.textContent = 'Murky Pond — Koi Stressed!';
+          desc.innerHTML = `Choosing <strong>Slipped Up</strong> will lower pond clarity from <strong>${curHp}%</strong> to <strong>${nextHp}%</strong> (below 50%). Click <em>Save Reflection</em> below to apply.`;
+          if (bar) {
+            bar.style.width = `${nextHp}%`;
+            bar.className = 'h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full transition-all duration-300';
+          }
+        }
+
+        if (barLabel) barLabel.textContent = `${curHp}% → ${nextHp}% (-${diff}%)`;
+      }
+    }
+
+    function saveReflection(e) {
+      e.preventDefault();
+      const note = document.getElementById('reflection-note').value.trim() || 'Stayed mindful in the queue.';
+      const space = document.getElementById('space-slider').value;
+
+      const today = new Date().toISOString().split('T')[0];
+      const isNewDay = state.lastReflectionDate !== today;
+
+      state.reflections += 1;
+      if (isNewDay) {
+        state.streak += 1;
+        state.lastReflectionDate = today;
+      }
+
+      if (state.behavior === 'good') {
+        state.points += 25;
+        state.pondHealth = Math.min(100, state.pondHealth + 12);
+        showToast('🌱', isNewDay
+          ? `Reflection saved! +25 PTS, streak is now ${state.streak} day${state.streak === 1 ? '' : 's'}!`
+          : `Reflection saved! +25 PTS (already counted today's streak).`);
+      } else {
+        state.pondHealth = Math.max(20, state.pondHealth - 10);
+        showToast('🍂', isNewDay
+          ? `Honest reflection logged! Streak is now ${state.streak} day${state.streak === 1 ? '' : 's'}.`
+          : `Honest reflection logged! (Come back tomorrow to grow your streak.)`);
+      }
+
+      state.journal.unshift({
+        id: Date.now(),
+        location: state.location,
+        behavior: state.behavior,
+        note,
+        space
+      });
+      renderJournal();
+
+      document.getElementById('reflection-note').value = '';
+      updateUI();
+      updatePondPreview();
+      switchTab('grove');
+    }
+
+    // Render Journal with Edit & Delete buttons
+    function renderJournal() {
+      const list = document.getElementById('journal-list');
+      if (!list) return;
+      if (state.journal.length === 0) {
+        list.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 dark:text-forest-300/70 italic">No journal entries yet. Log a reflection to see it here!</p>`;
+        return;
+      }
+      list.innerHTML = state.journal.map(item => `
+        <div class="p-3 rounded-xl bg-forest-50 dark:bg-forest-900 border border-forest-300/40 dark:border-forest-800 flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-forest-700 dark:text-forest-300">${item.location} • ${item.behavior === 'good' ? 'Good Manner' : 'Slipped Up'}</p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-forest-100/80 mt-0.5 break-words">"${item.note}"</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span class="text-[10px] sm:text-xs text-slate-400">Space: ${item.space}/10</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openEditJournal(${item.id})" class="px-2 py-1 rounded-lg bg-forest-500/15 hover:bg-forest-500/25 text-forest-700 dark:text-forest-300 text-[10px] sm:text-xs font-bold transition">Edit</button>
+              <button type="button" onclick="deleteJournal(${item.id})" class="px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-300 text-[10px] sm:text-xs font-bold transition">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEditJournal(id) {
+      const entry = state.journal.find(j => j.id === id);
+      if (!entry) return;
+      state.editingJournalId = id;
+      document.getElementById('edit-journal-textarea').value = entry.note;
+      openModal('edit-journal-modal');
+    }
+
+    function saveEditedJournal() {
+      const entry = state.journal.find(j => j.id === state.editingJournalId);
+      if (entry) {
+        const updated = document.getElementById('edit-journal-textarea').value.trim();
+        if (updated) entry.note = updated;
+        renderJournal();
+        showToast('✏️', 'Journal entry updated.');
+      }
+      closeModal('edit-journal-modal');
+    }
+
+    function deleteJournal(id) {
+      state.journal = state.journal.filter(j => j.id !== id);
+      renderJournal();
+      showToast('🗑️', 'Journal entry deleted.');
+    }
+
+    // Modal, Notification, Font Size & Accent Theme helpers
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function openNotifications() {
+      const dot = document.getElementById('notif-dot');
+      if (dot) dot.classList.add('hidden');
+      openModal('notif-modal');
+    }
+
+    function setFontSize(size) {
+      document.documentElement.style.fontSize = size === 'large' ? '18px' : '16px';
+      const normalBtn = document.getElementById('font-normal-btn');
+      const largeBtn = document.getElementById('font-large-btn');
+      if (size === 'large') {
+        largeBtn.className = 'p-2 rounded-xl border border-forest-500 bg-forest-500/15 font-bold text-forest-800 dark:text-white';
+        normalBtn.className = 'p-2 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 font-bold text-slate-700 dark:text-forest-100';
+      } else {
+        normalBtn.className = 'p-2 rounded-xl border border-forest-500 bg-forest-500/15 font-bold text-forest-800 dark:text-white';
+        largeBtn.className = 'p-2 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900 font-bold text-slate-700 dark:text-forest-100';
+      }
+    }
+
+    function setAccentTheme(theme) {
+      document.documentElement.setAttribute('data-accent', theme);
+      if (theme === 'ocean') {
+        showToast('🌊', 'Ocean accent theme applied!');
+      } else if (theme === 'sunset') {
+        showToast('🌅', 'Sunset accent theme applied!');
+      } else {
+        showToast('🌲', 'Forest accent theme applied!');
+      }
+    }
+
+    function saveSettings() {
+      const nameVal = document.getElementById('profile-name-input').value.trim();
+      if (nameVal) state.displayName = nameVal;
+      closeModal('settings-modal');
+      showToast('✅', `Settings saved for ${state.displayName}!`);
+    }
+
+    function renderQuiz() {
+      state.quizAnswered = false;
+      const current = scenarios[state.quizIndex];
+      document.getElementById('quiz-counter').textContent = `${state.quizIndex + 1} / ${scenarios.length}`;
+      document.getElementById('quiz-tag').textContent = current.tag;
+      document.getElementById('quiz-question').textContent = current.question;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('next-quiz-btn').classList.add('hidden');
+
+      document.getElementById('quiz-options').innerHTML = current.options.map((opt, i) => `
+        <button type="button" onclick="answerQuiz(${i})" class="quiz-opt-btn w-full text-left p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-900/70 hover:border-forest-500 text-xs sm:text-sm text-slate-700 dark:text-forest-100 leading-relaxed transition">
+          ${opt.text}
+        </button>
+      `).join('');
+    }
+
+    function answerQuiz(idx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const current = scenarios[state.quizIndex];
+      const chosen = current.options[idx];
+      document.querySelectorAll('.quiz-opt-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (current.options[i].correct) btn.classList.add('border-forest-500', 'bg-forest-500/20', 'font-bold');
+        else if (i === idx && !chosen.correct) btn.classList.add('border-amber-500', 'bg-amber-500/15');
+        else btn.classList.add('opacity-50');
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (chosen.correct) {
+        state.points += 30;
+        state.scenariosMastered = Math.min(scenarios.length, state.scenariosMastered + 1);
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border border-forest-500/50 bg-forest-500/20 text-forest-700 dark:text-forest-100';
+        fb.innerHTML = `<strong>🪷 +30 Patience Points!</strong> ${chosen.feedback}`;
+        showToast('🌟', '+30 Points earned! Great queue empathy.');
+        updateUI();
+      } else {
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border border-amber-500/50 bg-amber-500/20 text-amber-900 dark:text-amber-100';
+        fb.innerHTML = `<strong>💡 Empathy Tip:</strong> ${chosen.feedback}`;
+      }
+      document.getElementById('next-quiz-btn').classList.remove('hidden');
+    }
+
+    function nextScenario() {
+      state.quizIndex = (state.quizIndex + 1) % scenarios.length;
+      renderQuiz();
+    }
+
+    function toggleChallenge(checkbox, pts) {
+      state.points = checkbox.checked ? state.points + pts : Math.max(0, state.points - pts);
+      updateUI();
+      if (checkbox.checked) showToast('✨', `Challenge complete! +${pts} Patience Points added.`);
+    }
+
+    let toastTimer;
+    function showToast(emoji, msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-emoji').textContent = emoji;
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-3'), 3000);
+    }
+  </script>
+</body>
+</html>
